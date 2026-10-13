@@ -64,14 +64,14 @@ Downloads a complete copy of an existing GitHub repository to your local machine
 ## Make changes, commit and push
 
 > **Action: Make some changes to the files in the local repository** 
-### 4. Stage Changes
+### 1. Stage Changes
 
 ```bash
 git add <filename>   # or git add . to stage everything
 ```
 
 Adds modified or new files to the commit staging area (index).  Changes in the staged files will become part of the repository's history when committed.
-### 5. Remove Files from Repo
+### 2. Remove Files from Repo
 
 ```bash
 git rm <filename>           # removes from disk & staging
@@ -79,7 +79,20 @@ git rm --cached <filename>  # keeps on disk, stops tracking
 ```
 
 Deletes a tracked file from version control and stages the deletion. Use `--cached` if the file should remain locally but be ignored on GitHub.
-### 6. Commit Staged Changes
+
+### 3. Add Files to `.gitignore`
+
+
+```plaintext
+# inside .gitignore file:
+*.log
+.env
+node_modules/
+```
+
+Prevents specified files, folders, or patterns from being tracked. Ideal for build artifacts (`dist/, build/, logs`), environment secrets (credentials, API keys), big datasets, local user configurations.
+
+### 4. Commit Staged Changes
 
 ```bash
 git commit
@@ -95,7 +108,8 @@ git commit -m "Clear descriptive commit message"
 
 Saves the staged changes along with the commit message into the repository's history. Try to write meaningful messages explaining _why_ the change was made.
 Each commit functions like a snapshot in time, giving you an opportunity to look at the state of the repository at a specific point in the repository's history. 
-### 7.  Check Workspace Status
+
+### 5.  Check Workspace Status
 
 ```bash
 git status
@@ -103,7 +117,7 @@ git status
 
 Displays modified, staged, and untracked files in the working directory. Use this frequently to verify state before running commit or branch commands.
 
-### 8. Unstage Changes
+### 6. Unstage Changes
 
 To remove the changed file from the commit. **NB!** Always include *--staged*, or all the changes to the file will be erased, and the file reverted to the most recent version in the history. 
 
@@ -116,7 +130,7 @@ To undo the changes introduced by a commit X:
 git revert <commit-X-SHA>
 ```
 
-### 9. View Commit Log
+### 7. View Commit Log
 
 
 ```bash
@@ -125,7 +139,7 @@ git log --oneline
 
 Shows chronological commit history. Adding `--oneline` simplifies the output to single-line summaries with short hashes for quick scanning.
 
-### 10. View Graphical Branch History
+### 8. View Graphical Branch History
 
 ```bash
 git log --graph --oneline --all
@@ -133,17 +147,21 @@ git log --graph --oneline --all
 
 Renders an ASCII text graph in the terminal showing branch splits, history paths, and merge points across all branches.
 
-### 11. Compare Two Commits
-
+### 9. Compare Two Commits
+#### 9.1 Compare uncommitted changes to your latest commit
+```bash
+git diff           # shows unstaged changes
+git diff --staged  # shows staged changes ready to commit
+```
+#### 9.2 Compare two specific commits
 
 ```bash
 git diff <commit-hash-1> <commit-hash-2>
 ```
 
-Displays line-by-line code differences between two specific commit snapshots. Omit hashes (`git diff`) to compare working directory against latest commit.
+Displays line-by-line code differences between two specific commits. 
 
-### 12. Amend a Commit
-
+### 10. Amend the Most Recent Commit
 
 ```bash
 git commit --amend -m "Updated commit message"
@@ -151,15 +169,7 @@ git commit --amend -m "Updated commit message"
 
 Modifies the most recent commit to update its message or include newly staged files. **NB! Only** use this for commits that have not been pushed yet.
 
-### 13. Roll Back a Commit
-
-```bash
-git revert <commit-hash>
-```
-
-Creates a new commit that safely reverses the changes introduced by a previous commit. Avoids altering historical commit history.
-
-### 13. Discard Local Working Changes
+### 11. Discard Local Working Changes
 
 ```bash
 git restore .
@@ -167,7 +177,7 @@ git restore .
 
 Discards all uncommitted changes in tracked files, resetting them to the latest commit. Use `git clean -fd` to remove untracked files/directories.
 
-### 14. Cherry-Pick Commits
+### 12. Cherry-Pick Commits
 
 
 ```bash
@@ -176,28 +186,16 @@ git cherry-pick <commit-hash>
 
 Applies the exact changes from a single commit on another branch onto your current branch without merging the whole branch.
 
-### 15. Add Files to `.gitignore`
-
-
-```Plaintext
-# inside .gitignore file:
-*.log
-.env
-node_modules/
-```
-
-Prevents specified files, folders, or patterns from being tracked. Ideal for build artifacts (`dist/, build/, logs`), environment secrets (credentials, API keys), big datasets, local user configurations.
-
-### 16. Stash Work Temporarily
+### 13. Stash Work Temporarily
 
 ```bash
 git stash       # save uncommitted changes
 git stash pop   # re-apply saved changes
 ```
 
-Shelves uncommitted working directory changes so you can switch branches cleanly. `pop` restores the stashed changes and removes them from stash storage.
+Shelves uncommitted working directory changes so you can switch branches or pull updates without committing unfinished work. `git stash pop` restores the stashed changes and removes them from stash list.
 
-### 17. Push Changes to Remote
+### 14. Push Changes to Remote
 
 
 ```bash
@@ -211,7 +209,7 @@ Uploads local branch commits to the remote GitHub repository. Use `git push -u o
 
 
 ## Branches
-### 18. Create a Branch
+### 1. Create a Branch
 
 ```bash
 git switch -c <new-branch-name>
@@ -219,7 +217,7 @@ git switch -c <new-branch-name>
 
 Creates a new independent line of development and immediately switches to it. (Can also use `git branch <new-branch-name>` to create without switching).
 
-### 19. Switch Branches
+### 2. Switch Branches
 
 
 ```bash
@@ -228,7 +226,7 @@ git switch <branch-name>
 
 Switches active working directory to another existing branch. 
 
-### 20. Merge Branches
+### 3. Merge Branches
 
 ```bash
 git switch main
@@ -237,7 +235,7 @@ git merge devel
 
 Combines commit history from `devel` into your active branch (`main`). Run from the target branch receiving the changes.
 
-### 21. Squash Commits
+### 4. Squash Commits
 
 ```bash
 git merge --squash <branch-name>
@@ -246,7 +244,7 @@ git merge --squash <branch-name>
 
 Combines multiple small or interim commits into a single clean commit. Useful for hiding messy development history before merging into `main`.
 
-### 22. Rebase Branches
+### 5. Rebase Branches
 
 ```bash
 git switch feature
@@ -260,15 +258,24 @@ Re-applies feature branch commits on top of the latest `main` commit. Creates a 
 > Git **rebase** tidies up the commit history by moving commits to the main branch tip.
 > **Squash and commit** consolidates all the branch commits into one and merges it into main (i.e., losing the detailed history, but more compact).
 
-### 23. Pull a Specific Remote Branch
+### 6. Pull a Specific Remote Branch
+
+#### Scenario 1: You already have the local branch configured
 
 ```bash
-git clone --branch <branch-name> <repository-url>
+git switch <branch-name>
+git pull
 ```
+Fetches remote updates and merges them directly into your current local branch.
 
-This clones the entire repository and switches into a specific branch.
+#### Scenario 2: The branch exists on remote (e.g., GitHub), but not locally yet
+```bash
+git fetch origin
+git switch <branch-name>
+```
+Git automatically detects `origin/<branch-name>`, creates an identical local branch, links it to track the remote branch, and switches to the branch.
 
-### 24. Fetch Changes Without Merging
+### 7. Fetch Changes Without Merging
 
 ```bash
 git fetch origin
@@ -276,7 +283,7 @@ git fetch origin
 
 Downloads remote commits, refs, and branches without altering your working directory. Allows safe inspection of incoming changes before integration.
 
-### 25. Delete a Branch
+### 8. Delete a Branch
 
 
 ```bash
