@@ -19,7 +19,7 @@ git config --global user.email "your.email@example.com"
 
 Sets global identity for all local repositories. Run this once per machine so commits are properly attributed on GitHub.
 
-### 2.1 Switching the identity for the selected repository
+#### 2.1 Switching the identity for the selected repository
 
 Inside the repository:
 ```bash
