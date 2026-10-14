@@ -58,8 +58,17 @@ git clone <repository-url>
 Downloads a complete copy of an existing GitHub repository to your local machine. Automatically links the local repo to `origin`. This will also set the default *remote* and *branch*.
 
 
-***
 
+
+### 4.  Check Workspace Status
+
+```bash
+git status
+```
+
+Displays modified, staged, and untracked files in the working directory, all of which will be explained in the next sections.
+
+***
 
 ## Make changes, commit and push
 
@@ -108,14 +117,6 @@ git commit -m "Clear descriptive commit message"
 
 Saves the staged changes along with the commit message into the repository's history. Try to write meaningful messages explaining _why_ the change was made.
 Each commit functions like a snapshot in time, giving you an opportunity to look at the state of the repository at a specific point in the repository's history. 
-
-### 5.  Check Workspace Status
-
-```bash
-git status
-```
-
-Displays modified, staged, and untracked files in the working directory. Use this frequently to verify state before running commit or branch commands.
 
 ### 6. Unstage Changes
 
