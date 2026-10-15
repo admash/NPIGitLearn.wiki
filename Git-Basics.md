@@ -29,15 +29,24 @@ git config user. Email "work-email@company.com"
 
 All commits to that repo will be signed with the 'work-email' now.
 
-
 ### 3. Establishing a connection between Local and Remote repositories
 
 #### Scenario 1: Associating an existing local repo with a new/empty GitHub repo
+##### Creating a new repository on GitHub
+1. On github.com, click on a plus icon in the top-right toolbar.
+2. Select "New repository"
+3. Choose an owner (you/your organisation) and a name for the repository; select visibility (private/public).
+4. Click on the green "Create repository" button at the bottom of the page. 
+You can then use the HTTPS link on the next page to link your local repo to this GitHub repo.
+
+##### Associating a local repository with the GitHub repository 
+In your local repository, run:
+
 ```bash
 git remote add origin <repository-url>
 ```
 
-Sets the remote repository for the local repo (e.g., a repo hosted on GitHub). `origin` is the standard shorthand name used to refer to the remote server. This does not copy any of the files to the remote repo. This can be done with *git push*. 
+Sets the remote repository (e.g., a repo hosted on GitHub) for the local repo. `origin` is the standard shorthand name used to refer to the remote server. This does not copy any of the files to the remote repo. This can be done with *git push*. 
 ```bash
 git push <remote> <branch>
 ```
@@ -56,7 +65,6 @@ git clone <repository-url>
 ```
 
 Downloads a complete copy of an existing GitHub repository to your local machine. Automatically links the local repo to `origin`. This will also set the default *remote* and *branch*.
-
 
 
 
