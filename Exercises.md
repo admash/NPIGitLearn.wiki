@@ -57,7 +57,7 @@ server <- function(input, output) {
   output$distPlot <- renderPlot({
     x <- faithful$waiting
     bins <- seq(min(x), max(x), length.out = input$bins + 1)
-    
+
     hist(
       x,
       breaks = bins,
@@ -97,6 +97,12 @@ git commit -m "Initial commit: Barebone Shiny Old Faithful app"
 git log --oneline
 ```
 
+The diagrams below show what these commands do. They use example files, but your `app.R` follows the same path.
+
+<img src="images_png/git-add.png" alt="git add data.csv: data.csv moves from Working Tree (untracked) to Working Tree (tracked) and is copied to the Staging Area, while plot.R stays untracked" width="560">
+
+<img src="images_png/git-commit-1.png" alt="git commit: continuing from git add, data.csv moves from the Staging Area to the Local Repo, while plot.R stays untracked" width="560">
+
 ### Connect to remote and push as a branch
 
 Create your own empty repository on GitHub, following [Creating a new repository on GitHub](https://github.com/admash/NPIGitLearn/wiki/Git-Basics#creating-a-new-repository-on-github). Name it `shiny-git-demo`.
@@ -112,6 +118,9 @@ git remote -v
 # Push main and configure tracking with -u
 git push -u origin main
 ```
+
+<img src="images_png/git-push.png" alt="git push: committed files are copied from the Local Repo to the Remote on GitHub" width="560">
+
 Create a feature branch
 ```bash
 git switch -c feature/shiny-app
@@ -147,6 +156,11 @@ git rm --cached .env
 # Verify: .env is marked for deletion in staging, but still exists on disk
 git status
 ```
+
+The crossed-out copy is the staged deletion. `.env` stays in the Local Repo until your next commit.
+
+<img src="images_png/git-rm-cached.png" alt="git rm --cached .env: .env moves from Working Tree (tracked) to Working Tree (untracked), its deletion is staged, and it remains in the Local Repo" width="560">
+
 Add some exceptions to .gitignore, for example using nano:
 ```bash
 nano .gitignore
@@ -189,8 +203,8 @@ nano app.R
       selectInput(
         inputId = "bar_col",
         label = "Bar Color:",
-        choices = c("Steel Blue" = "steelblue", 
-                    "Forest Green" = "forestgreen", 
+        choices = c("Steel Blue" = "steelblue",
+                    "Forest Green" = "forestgreen",
                     "Coral" = "coral")
       )
 
@@ -315,6 +329,11 @@ git commit -m "Add explanatory help text under plot"
 ```
 
 Merge & Resolve Conflict
+
+After the first merge below, `main` and `feature-help-text` have both moved on from where they split, like `main` and `dev` in this diagram. The second merge has to combine them.
+
+<img src="images_png/git-merge.png" alt="git merge dev: main and dev have split, and a new merge commit on main combines them" width="480">
+
 ```bash
 git switch main
 git merge feature-stats  # Fast-forward: main has not moved since feature-stats was created
