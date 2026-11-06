@@ -1,3 +1,13 @@
+# Before you start
+
+Check these before the session, because they are slow to fix once it has started:
+
+* Git 2.28 or newer: run `git --version`.
+* R with the shiny package: run `Rscript -e 'library(shiny)'`. If this fails, run `install.packages("shiny")` in R.
+* A GitHub account that can push over HTTPS. GitHub does not accept your account password here, so you need a [personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) or a signed-in credential helper (Git for Windows includes one).
+
+Replace `USERNAME` with your GitHub username wherever it appears below.
+
 # Setup, Status & Ignore
 ### Initialize local repository and create `app.R`
 1. Create a folder and initialize Git.
@@ -6,23 +16,22 @@
 mkdir shiny-git-demo
 cd shiny-git-demo
 
-# 2. Initialize Git tracking inside this folder
-git init
+# 2. Initialize Git tracking inside this folder, with main as the first branch
+git init -b main
 
-# 3. Verify user identity configuration
-git config user.name "Your Name"
-git config user.email "your.email@example.com"
+# 3. Set your identity (only once per machine; skip if git config user.name already prints your name)
+git config --global user.name "Your Name"
+git config --global user.email "your.email@example.com"
 
 # 4. Check workspace status (should show: No commits yet, nothing to commit)
 git status
 ```
 2. Create a minimal `app.R`
 Open a terminal text editor such as nano:
-```
+```bash
 nano app.R
 ```
 Paste the following barebones Shiny application code into nano:
-
 ```R
 library(shiny)
 
@@ -67,7 +76,13 @@ Save and exit nano:
 * Press Ctrl + O, then press Enter to save.
 * Press Ctrl + X to exit.
 
+3. Run the app to check that it works. Press Ctrl + C in the terminal to stop it. (In RStudio you can click **Run App** instead.)
+```bash
+Rscript -e 'shiny::runApp(launch.browser = TRUE)'
+```
+
 ### Stage and commit
+
 ```bash
 # Check status to see untracked app.R
 git status
@@ -84,18 +99,22 @@ git log --oneline
 
 ### Connect to remote and push as a branch
 
+Create your own empty repository on GitHub, following [Creating a new repository on GitHub](https://github.com/admash/NPIGitLearn/wiki/Git-Basics#creating-a-new-repository-on-github). Name it `shiny-git-demo`.
+
+**NB!** Leave it empty: do not add a README, `.gitignore` or licence. If GitHub creates a first commit for you, it will not share any history with your local repository.
+
 ```bash
-git remote add origin https://github.com/admash/NPIGitLearn.git
+git remote add origin https://github.com/USERNAME/shiny-git-demo.git
 
 # Verify remote configuration
 git remote -v
+
+# Push main and configure tracking with -u
+git push -u origin main
 ```
-
 Create a feature branch
-
 ```bash
-# Replace 'USERNAME' with your GitHub handle or name
-git switch -c feature/USERNAME-shiny-app
+git switch -c feature/shiny-app
 
 # Confirm active branch (marked with an asterisk)
 git branch
@@ -103,13 +122,13 @@ git branch
 Push the branch to GitHub
 ```bash
 # Push branch and configure tracking with -u
-git push -u origin feature/USERNAME-shiny-app
+git push -u origin feature/shiny-app
 ```
-Verify on GitHub: navigate to admash/NPIGitLearn and locate your new branch under the branch dropdown.
+Verify on GitHub: open your repository and locate your new branch under the branch dropdown.
 
 ### Untrack files and set up `.gitignore`
 
-_"Accidentally"_ track a temporary file
+*"Accidentally"* track a temporary file
 ```bash
 # Create dummy files
 touch .env .Rhistory
@@ -122,7 +141,6 @@ git add .env
 git commit -m "Add environment configuration"
 ```
 Remove .env from tracking without deleting it from your local filesystem:
-
 ```bash
 git rm --cached .env
 
@@ -150,11 +168,15 @@ git commit -m "Untrack .env and configure .gitignore"
 git push
 ```
 
+**NB!** This only stops tracking `.env` from now on. The file is still in the history, including on GitHub, in the "Add environment configuration" commit. Your `.env` is empty, so that is harmless here, but a real password or API key pushed this way has leaked and must be replaced.
+
 # Making Changes, Checking Diff & Discarding
 ## Code Change: Add User Controls
 
 In app.R, update the UI and Server to allow selecting bar colors:
-
+```bash
+nano app.R
+```
 ```R
 # In UI (inside sidebarPanel): add a comma after sliderInput(...), then add selectInput:
       sliderInput(
@@ -184,34 +206,51 @@ In app.R, update the UI and Server to allow selecting bar colors:
 ```
 
 1. Inspect unstaged changes
-```
+```bash
 git diff
 ```
 
 2. Stage changes and check staged diff
-```
+```bash
 git add app.R
 git diff --staged
 ```
 
-3. Practice unstaging without losing code (Tutorial Step 6)
-```
+3. Practice unstaging without losing code ([Git Basics: Unstage Changes](https://github.com/admash/NPIGitLearn/wiki/Git-Basics#6-unstage-changes))
+```bash
 git restore --staged app.R
 git status
 ```
 
-4. Re-stage and commit
-```
+4. Re-stage, commit and push
+```bash
 git add app.R
 git commit -m "Add color picker input to sidebar"
+git push
 ```
 
-5. Practice discarding broken working changes (Tutorial Step 11)
-Intentionally introduce a syntax error in app.R (e.g., remove a closing parenthesis)
-Discard the local broken edit:
+5. Practice discarding broken working changes ([Git Basics: Discard Local Working Changes](https://github.com/admash/NPIGitLearn/wiki/Git-Basics#11-discard-local-working-changes))
+
+Intentionally introduce a syntax error in app.R (e.g., remove a closing parenthesis):
+```bash
+nano app.R
 ```
+Run the app to see the error, then look at your edit and discard it:
+```bash
+Rscript -e 'shiny::runApp(launch.browser = TRUE)'
 git diff
 git restore app.R
+git status
+```
+**NB!** `git restore <file>` permanently deletes your uncommitted changes to that file. Git cannot get them back.
+
+## Bring your work into main
+
+Your commits so far are only on `feature/shiny-app`. Merge them into `main`, so that the next section starts from your latest code:
+```bash
+git switch main
+git merge feature/shiny-app
+git push
 ```
 
 # Branching & Merging
@@ -225,21 +264,24 @@ git switch main
 git switch -c feature-stats
 ```
 
-Update app.R to complete the summary table feature:
+Update app.R to add a summary table:
+```bash
+nano app.R
+```
 ```R
-# In UI mainPanel:
-mainPanel(
-  plotOutput("distPlot"),
-  tableOutput("statsTable")
-)
+# In UI, change mainPanel to:
+    mainPanel(
+      plotOutput(outputId = "distPlot"),
+      tableOutput("statsTable")
+    )
 
-# In Server:
-output$statsTable <- renderTable({
-  data.frame(
-    Metric = c("Mean Waiting", "Median Waiting", "Sample Size"),
-    Value = c(mean(faithful$waiting), median(faithful$waiting), nrow(faithful))
-  )
-})
+# In Server, add this inside server <- function(input, output) { ... }, after the end of renderPlot:
+  output$statsTable <- renderTable({
+    data.frame(
+      Metric = c("Mean Waiting", "Median Waiting", "Sample Size"),
+      Value = c(mean(faithful$waiting), median(faithful$waiting), nrow(faithful))
+    )
+  })
 ```
 
 ```bash
@@ -247,21 +289,24 @@ git add app.R
 git commit -m "Add summary stats table beneath plot"
 ```
 
-Branch 2: feature-theme (Creates a Merge Conflict)
+Branch 2: feature-help-text (Creates a Merge Conflict)
 ```bash
 # Switch back to main
 git switch main
 
 # Create a parallel branch
-git switch -c feature-theme
+git switch -c feature-help-text
 ```
 Update the mainPanel layout in app.R on this branch:
+```bash
+nano app.R
+```
 ```R
-# In UI mainPanel:
-mainPanel(
-  plotOutput("distPlot"),
-  helpText("Data collected from Yellowstone National Park.")
-)
+# In UI, change mainPanel to:
+    mainPanel(
+      plotOutput(outputId = "distPlot"),
+      helpText("Data collected from Yellowstone National Park.")
+    )
 ```
 
 ```bash
@@ -272,34 +317,55 @@ git commit -m "Add explanatory help text under plot"
 Merge & Resolve Conflict
 ```bash
 git switch main
-git merge feature-stats  # Fast-forward or clean merge
+git merge feature-stats  # Fast-forward: main has not moved since feature-stats was created
 
-git merge feature-theme  # Triggers a MERGE CONFLICT in app.R
+git merge feature-help-text  # Triggers a MERGE CONFLICT in app.R
 ```
-Git will alert you to a conflict in app.R. Open app.R in nano.
-Conflict will look like this:
-```
-<<<<<<< HEAD
-    plotOutput("distPlot"),
-    tableOutput("statsTable")
-=======
-    plotOutput("distPlot"),
-    helpText("Data collected from Yellowstone National Park.")
->>>>>>> feature-theme
-```
-
-Resolve the conflict by keeping both additions (and ensuring commas are placed properly):
-
-``` 
-plotOutput("distPlot"),
-    tableOutput("statsTable"),
-    helpText("Data collected from Yellowstone National Park.")
-```
-
-Save and exit nano. Finalize the merge:
+Git will alert you to a conflict in app.R. See which files are affected, then open the file:
 ```bash
+git status
+nano app.R
+```
+The conflict will look like this. The `plotOutput` line is above the markers because it is the same on both branches:
+```
+      plotOutput(outputId = "distPlot"),
+<<<<<<< HEAD
+      tableOutput("statsTable")
+=======
+      helpText("Data collected from Yellowstone National Park.")
+>>>>>>> feature-help-text
+```
+
+Resolve the conflict by keeping both additions:
+* Delete the three marker lines (`<<<<<<<`, `=======` and `>>>>>>>`).
+* Add a comma after `tableOutput("statsTable")`.
+
+The result should look like this:
+```
+      plotOutput(outputId = "distPlot"),
+      tableOutput("statsTable"),
+      helpText("Data collected from Yellowstone National Park.")
+```
+
+Save and exit nano. If you want to give up and go back to how things were before the merge, run `git merge --abort`.
+
+Check that the app still runs, then finalize the merge:
+```bash
+Rscript -e 'shiny::runApp(launch.browser = TRUE)'
 git add app.R
 git commit -m "Resolve merge conflict between stats table and help text"
-# Clean up merged feature branches (delete the branches)
-git branch -d feature-stats feature-theme
 ```
+
+See the branches and the merge in the history, then push the result:
+```bash
+git log --graph --oneline --all
+git push
+```
+
+Clean up the merged branches:
+```bash
+# Delete the local feature branches
+git branch -d feature-stats feature-help-text
+```
+
+Verify on GitHub: open your repository on the `main` branch. `app.R` should include the color picker, the stats table and the help text.
